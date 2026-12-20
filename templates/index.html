@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Personal AI SLM</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="page-shell">
+        <header class="hero">
+            <span class="eyebrow">Personal AI Assistant</span>
+            <h1>Ask me about Anish</h1>
+            <p>Use the local SLM and profile information to get quick answers.</p>
+        </header>
+
+        <section class="chat-card" aria-label="Personal AI chat">
+            <div id="messages" class="messages" aria-live="polite">
+                <div class="message assistant">
+                    Hello! Ask me about Anish's education, skills, projects, interests, or career goal.
+                </div>
+            </div>
+
+            <div class="suggestions" aria-label="Suggested questions">
+                <button type="button" data-question="What is my name?">My name</button>
+                <button type="button" data-question="What are my programming skills?">My skills</button>
+                <button type="button" data-question="What projects have I developed?">My projects</button>
+                <button type="button" data-question="What is my career goal?">My career goal</button>
+            </div>
+
+            <form id="chat-form" class="composer">
+                <label for="question" class="sr-only">Ask a question</label>
+                <input id="question" name="question" type="text" placeholder="Ask a question..." autocomplete="off" required>
+                <button id="send-button" type="submit">Send</button>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        const form = document.getElementById("chat-form");
+        const input = document.getElementById("question");
+        const messages = document.getElementById("messages");
+        const sendButton = document.getElementById("send-button");
+
+        function addMessage(text, role) {
+            const message = document.createElement("div");
+            message.className = `message ${role}`;
+            message.textContent = text;
+            messages.appendChild(message);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        async function ask(question) {
+            addMessage(question, "user");
+            input.value = "";
+            input.disabled = true;
+            sendButton.disabled = true;
+            addMessage("Thinking...", "assistant pending");
+
+            try {
+                const response = await fetch("/ask", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({question})
+                });
+                const data = await response.json();
+
+                messages.querySelector(".pending").remove();
+                if (!response.ok) {
+                    addMessage(data.error || "Something went wrong.", "assistant error");
+                    return;
+                }
+                addMessage(data.answer, "assistant");
+            } catch (error) {
+                messages.querySelector(".pending")?.remove();
+                addMessage("Could not contact the server.", "assistant error");
+            } finally {
+                input.disabled = false;
+                sendButton.disabled = false;
+                input.focus();
+            }
+        }
+
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const question = input.value.trim();
+            if (question) ask(question);
+        });
+
+        document.querySelectorAll("[data-question]").forEach((button) => {
+            button.addEventListener("click", () => ask(button.dataset.question));
+        });
+    </script>
+</body>
+</html>

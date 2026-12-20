@@ -1,0 +1,34 @@
+
+{
+    "name": "Anish DD",
+    "location": "Karur, Tamil Nadu, India",
+    "college": "Kathir College of Engineering",
+    "degree": "BE CSE(AIML)",
+    "department": "Computer Science and Engineering",
+    "cgpa": "7.25",
+    "skills": [
+        "Python",
+        "C",
+        "C++",
+        "Data Structures",
+        "DBMS",
+        "Operating Systems",
+        "Computer Networks"
+    ],
+    "projects": [
+        "CareerAI - Intelligent Career Guidance Platform",
+        "Smart Water Irrigation Using IoT",
+        "Personal AI SLM",
+        "Weather Travel Agent"
+    ],
+    "interests": [
+        "Artificial Intelligence",
+        "Generative AI",
+        "Machine Learning",
+        "Small Language Models"
+    ],
+    "achievements": [
+        "Athletics"
+    ],
+    "career_goal": "Become an AI Engineer"
+}
